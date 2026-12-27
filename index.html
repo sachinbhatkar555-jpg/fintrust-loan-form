@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTrust Finance — Loan Details Sheet</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: #f0f4f8; color: #1e293b; padding: 16px; line-height: 1.5; }
+    .container { max-width: 640px; margin: 0 auto; background: #ffffff; border-radius: 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); overflow: hidden; }
+    .header { background: linear-gradient(135deg, #1d4ed8, #0f172a); color: #ffffff; padding: 22px 20px; text-align: center; }
+    .header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    .header p { font-size: 0.9rem; opacity: 0.9; }
+    .share-bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 12px 16px; background: #eff6ff; border-bottom: 1px solid #dbeafe; }
+    .btn-sm { border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-wa-share { background: #25d366; color: #fff; }
+    .btn-copy { background: #e2e8f0; color: #0f172a; }
+    form { padding: 20px; }
+    .section-title { font-size: 1rem; font-weight: 700; color: #1d4ed8; margin: 18px 0 10px; padding-bottom: 4px; border-bottom: 2px solid #dbeafe; }
+    .section-title:first-child { margin-top: 0; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    .req { color: #dc2626; }
+    input[type="text"], input[type="tel"], input[type="email"], input[type="number"], select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; background: #f8fafc; outline: none; transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #2563eb; background: #fff; }
+    textarea { resize: vertical; min-height: 68px; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 6px 0 12px; font-size: 0.9rem; font-weight: 600; color: #1e293b; cursor: pointer; }
+    .checkbox-row input { width: 17px; height: 17px; accent-color: #1d4ed8; cursor: pointer; }
+    .toggle-group { display: flex; gap: 10px; }
+    .toggle-group label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; cursor: pointer; font-weight: 600; }
+    .toggle-group input { accent-color: #1d4ed8; }
+    .docs-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; margin-bottom: 12px; font-size: 0.86rem; color: #166534; }
+    .docs-box strong { display: block; margin-bottom: 4px; }
+    .docs-box ul { padding-left: 18px; }
+    .hidden { display: none; }
+    .btn-submit { width: 100%; background: #25d366; color: #ffffff; border: none; padding: 14px; border-radius: 10px; font-size: 1.05rem; font-weight: 700; cursor: pointer; margin-top: 10px; transition: background 0.2s; }
+    .btn-submit:hover { background: #1ebe5d; }
+    .footer { text-align: center; padding: 14px; font-size: 0.82rem; color: #64748b; background: #f8fafc; border-top: 1px solid #e2e8f0; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 0.9rem; display: none; z-index: 999; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>FinTrust Finance</h1>
+      <p>Loan Details Sheet Form • Quick WhatsApp Submission</p>
+    </div>
+
+    <div class="share-bar">
+      <button type="button" class="btn-sm btn-wa-share" onclick="shareForm()">Share Form on WhatsApp</button>
+      <button type="button" class="btn-sm btn-copy" onclick="copyLink()">Copy Form Link</button>
+    </div>
+
+    <form id="loanForm" onsubmit="submitToWhatsApp(event)">
+      <div class="section-title">1. Personal Details</div>
+
+      <div class="field">
+        <label>Full Name <span class="req">*</span></label>
+        <input type="text" id="fullName" placeholder="Enter your full name" required />
+      </div>
+
+      <div class="field">
+        <label>Mother's Name <span class="req">*</span></label>
+        <input type="text" id="motherName" placeholder="Enter mother's name" required />
+      </div>
+
+      <div class="field">
+        <label>Mobile Number <span class="req">*</span></label>
+        <input type="tel" id="mobile" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" required />
+      </div>
+
+      <div class="field">
+        <label>Personal Mail ID</label>
+        <input type="email" id="personalEmail" placeholder="example@gmail.com" />
+      </div>
+
+      <div class="field">
+        <label>Present Address <span class="req">*</span></label>
+        <textarea id="presentAddress" placeholder="House No., Area, City, Pincode" required oninput="syncAddress()"></textarea>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="sameAddress" onchange="toggleSameAddress()" />
+        Same as above (Present Address)
+      </label>
+
+      <div class="field">
+        <label>Permanent Address <span class="req">*</span></label>
+        <textarea id="permanentAddress" placeholder="Enter permanent address" required></textarea>
+      </div>
+
+      <div class="section-title">2. Employment & Office Details</div>
+
+      <div class="field">
+        <label>Occupation Type</label>
+        <div class="toggle-group">
+          <label><input type="radio" name="occupation" value="Job (Salaried)" checked /> Job (Salaried)</label>
+          <label><input type="radio" name="occupation" value="Business (Self-Employed)" /> Business</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Company / Business Name</label>
+        <input type="text" id="companyName" placeholder="Enter company or business name" />
+      </div>
+
+      <div class="field">
+        <label>Office Address</label>
+        <textarea id="officeAddress" placeholder="Enter office/shop address"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Office Mail ID</label>
+        <input type="email" id="officeEmail" placeholder="name@company.com" />
+      </div>
+
+      <div class="field">
+        <label>Monthly Salary / Income (₹)</label>
+        <input type="number" id="salary" placeholder="e.g. 45000" min="0" />
+      </div>
+
+      <div class="field">
+        <label>Existing Running EMI (₹)</label>
+        <input type="number" id="runningEmi" placeholder="Enter total running EMI (0 if none)" min="0" />
+      </div>
+
+      <div class="section-title">3. Loan Details</div>
+
+      <div class="field">
+        <label>Loan Type <span class="req">*</span></label>
+        <select id="loanType" onchange="updateDocs()" required>
+          <option value="Personal Loan">Personal Loan</option>
+          <option value="Home Loan">Home Loan</option>
+          <option value="Loan Against Property">Loan Against Property</option>
+          <option value="Car Loan">Car Loan</option>
+        </select>
+      </div>
+
+      <div class="docs-box" id="docsBox"></div>
+
+      <div class="field">
+        <label>Required Loan Amount (₹) <span class="req">*</span></label>
+        <input type="number" id="loanAmount" placeholder="e.g. 500000" min="1000" required />
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="balanceTransfer" onchange="toggleBT()" />
+        Balance Transfer (BT)
+      </label>
+
+      <div class="field hidden" id="btDetailsField">
+        <label>Current Bank / Existing Loan Balance (Optional)</label>
+        <input type="text" id="btDetails" placeholder="e.g. HDFC Bank - ₹3,50,000" />
+      </div>
+
+      <button type="submit" class="btn-submit">Submit & Send on WhatsApp</button>
+    </form>
+
+    <div class="share-bar">
+      <button type="button" class="btn-sm btn-wa-share" onclick="shareForm()">Share Form on WhatsApp</button>
+      <button type="button" class="btn-sm btn-copy" onclick="copyLink()">Copy Form Link</button>
+    </div>
+
+    <div class="footer">
+      FinTrust Finance • WhatsApp Support: +91 7020299118
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WA_NUMBER = '917020299118';
+
+    const DOCS_MAP = {
+      'Personal Loan': [
+        'PAN Card & Aadhaar Card',
+        'Last 3 Months Salary Slips',
+        'Last 6 Months Bank Statement',
+        'Passport Size Photo'
+      ],
+      'Home Loan': [
+        'PAN Card & Aadhaar Card',
+        'Income Proof (Salary Slips / 3 Yrs ITR)',
+        'Last 6 Months Bank Statement',
+        'Property Papers & Chain Documents'
+      ],
+      'Loan Against Property': [
+        'PAN Card & Aadhaar Card',
+        'Income Proof (Salary Slips / 3 Yrs ITR)',
+        'Last 6–12 Months Bank Statement',
+        'Property Title Deed & Tax Receipts'
+      ],
+      'Car Loan': [
+        'PAN Card & Aadhaar Card',
+        'Income Proof (Salary Slips / 2 Yrs ITR)',
+        'Last 6 Months Bank Statement',
+        'Car Quotation / Proforma Invoice'
+      ]
+    };
+
+    function updateDocs() {
+      const type = document.getElementById('loanType').value;
+      const items = DOCS_MAP[type] || [];
+      document.getElementById('docsBox').innerHTML =
+        `<strong>Required Documents (${type}):</strong><ul>` +
+        items.map(i => `<li>${i}</li>`).join('') +
+        `</ul>`;
+    }
+
+    function toggleSameAddress() {
+      const checked = document.getElementById('sameAddress').checked;
+      const perm = document.getElementById('permanentAddress');
+      if (checked) {
+        perm.value = document.getElementById('presentAddress').value;
+        perm.readOnly = true;
+      } else {
+        perm.readOnly = false;
+      }
+    }
+
+    function syncAddress() {
+      if (document.getElementById('sameAddress').checked) {
+        document.getElementById('permanentAddress').value = document.getElementById('presentAddress').value;
+      }
+    }
+
+    function toggleBT() {
+      const checked = document.getElementById('balanceTransfer').checked;
+      document.getElementById('btDetailsField').classList.toggle('hidden', !checked);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(window.location.href)
+        .then(() => showToast('Form link copied!'))
+        .catch(() => showToast('Copy the URL from address bar.'));
+    }
+
+    function shareForm() {
+      const text = `Please fill out your loan details in the FinTrust Finance form:\n${window.location.href}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function submitToWhatsApp(e) {
+      e.preventDefault();
+      const occ = document.querySelector('input[name="occupation"]:checked').value;
+      const btChecked = document.getElementById('balanceTransfer').checked;
+      const btInfo = btChecked
+        ? `Yes${document.getElementById('btDetails').value.trim() ? ' (' + document.getElementById('btDetails').value.trim() + ')' : ''}`
+        : 'No';
+
+      const msg = [
+        `*FinTrust Finance — Loan Details Sheet*`,
+        ``,
+        `*1. Personal Details*`,
+        `Full Name: ${document.getElementById('fullName').value.trim()}`,
+        `Mother's Name: ${document.getElementById('motherName').value.trim()}`,
+        `Mobile: ${document.getElementById('mobile').value.trim()}`,
+        `Personal Mail ID: ${document.getElementById('personalEmail').value.trim() || 'N/A'}`,
+        `Present Address: ${document.getElementById('presentAddress').value.trim()}`,
+        `Permanent Address: ${document.getElementById('permanentAddress').value.trim()}`,
+        ``,
+        `*2. Employment & Office Details*`,
+        `Occupation: ${occ}`,
+        `Company / Business: ${document.getElementById('companyName').value.trim() || 'N/A'}`,
+        `Office Address: ${document.getElementById('officeAddress').value.trim() || 'N/A'}`,
+        `Office Mail ID: ${document.getElementById('officeEmail').value.trim() || 'N/A'}`,
+        `Monthly Salary / Income: ₹${document.getElementById('salary').value || 'N/A'}`,
+        `Running EMI: ₹${document.getElementById('runningEmi').value || '0'}`,
+        ``,
+        `*3. Loan Details*`,
+        `Loan Type: ${document.getElementById('loanType').value}`,
+        `Required Loan Amount: ₹${document.getElementById('loanAmount').value}`,
+        `Balance Transfer (BT): ${btInfo}`
+      ].join('\n');
+
+      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    updateDocs();
+  </script>
+</body>
+</html>
